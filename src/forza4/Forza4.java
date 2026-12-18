@@ -1,6 +1,8 @@
 // Forza 4 — Programmazione Orientata agli Oggetti e Laboratorio, Udine, a.a. 2026-27
 package forza4;
 
+import griglia.Griglia;
+
 /**
  * Una partita di Forza 4.
  *
@@ -33,6 +35,10 @@ public class Forza4 {
     public static final int COLONNE = 7;
 
     // TODO: i campi
+    private Disco turno;
+    private Disco vincitore;
+    private boolean finito;
+    private final Griglia<Disco> griglia = new Griglia<>(RIGHE, COLONNE);
 
     /**
      * Una partita nuova.
@@ -40,6 +46,14 @@ public class Forza4 {
      */
     public Forza4() {
         // TODO
+        for(int r = 0; r < RIGHE; r++){
+            for(int c = 0; c < COLONNE; c++){
+                griglia.svuota(r, c);
+            }
+        }
+        this.turno = Disco.ROSSO;
+        this.vincitore = null;
+        this.finito = false;
     }
 
     /**
@@ -47,7 +61,7 @@ public class Forza4 {
      * ensures: ROSSO o GIALLO; a partita finita null, perché non deve giocare nessuno.
      */
     public Disco getTurno() {
-        return null; // TODO
+        return this.turno; // TODO
     }
 
     /**
@@ -57,7 +71,14 @@ public class Forza4 {
      *   fra 0 e 6, lancia IllegalArgumentException.
      */
     public Disco get(int riga, int colonna) {
-        return null; // TODO
+        if(riga < 0 || riga > 5 || colonna < 0 || colonna > 6){
+            throw new IllegalArgumentException("Colonne o righe non comprese nell'intervallo");
+        }
+
+        if(griglia.isVuota(riga, colonna)){
+            return null;
+        }
+        return griglia.get(riga, colonna);
     }
 
     /**
@@ -67,7 +88,10 @@ public class Forza4 {
      *   falso. Non lancia eccezioni: per una colonna che non esiste è falso.
      */
     public boolean isValida(int colonna) {
-        return false; // TODO
+        if(isFinita() || colonna < 0 || colonna >= COLONNE){
+            return false;
+        }
+        return get(RIGHE - 1, colonna) == null;
     }
 
     /**
@@ -80,7 +104,32 @@ public class Forza4 {
      *   Se isValida(colonna) è falso, lancia IllegalArgumentException e la partita non cambia.
      */
     public int gioca(int colonna) {
-        return -1; // TODO
+        if(!isValida(colonna)){
+            throw new IllegalArgumentException("Non valido");
+        }
+
+        int rigaIns = -1;
+        for(int r = 0; r < RIGHE; r++){
+            if(get(r, colonna) == null){
+                griglia.metti(r, colonna, turno);
+                rigaIns = r;
+                break;
+            }
+        }
+
+        if(quattroInFila(rigaIns, colonna)){
+            finito = true;
+            vincitore = turno;
+            turno = null;
+        } else if(griglia.isPiena()) {
+            finito = true;
+            vincitore = null;
+            turno = null;
+        } else {
+            turno = (turno == Disco.ROSSO) ? Disco.GIALLO : Disco.ROSSO;
+        }
+
+        return rigaIns;
     }
 
     /**
@@ -88,7 +137,7 @@ public class Forza4 {
      * ensures: il colore di chi ha vinto, o null se non ha vinto nessuno (ancora, o perché è finita pari).
      */
     public Disco getVincitore() {
-        return null; // TODO
+        return this.vincitore; // TODO
     }
 
     /**
@@ -96,7 +145,7 @@ public class Forza4 {
      * ensures: vero se qualcuno ha vinto, o se la griglia è piena.
      */
     public boolean isFinita() {
-        return false; // TODO
+        return this.finito; // TODO
     }
 
     // ---------------------------------------------------------------------------------------------
